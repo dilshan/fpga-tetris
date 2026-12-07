@@ -2,6 +2,18 @@
 IO_LOC  "clk_27m" H11;
 IO_PORT "clk_27m" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 
+// Keys (0 = pressed, pull-ups are on the dock)
+IO_LOC  "key_n[0]" T10;     // Left
+IO_LOC  "key_n[1]" T3;      // Right
+IO_LOC  "key_n[2]" T2;      // Rotate
+IO_LOC  "key_n[3]" D7;      // Soft drop
+IO_LOC  "key_n[4]" C7;      // New game
+IO_PORT "key_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_PORT "key_n[1]" IO_TYPE=LVCMOS15 PULL_MODE=NONE;
+IO_PORT "key_n[2]" IO_TYPE=LVCMOS15 PULL_MODE=NONE;
+IO_PORT "key_n[3]" IO_TYPE=LVCMOS15 PULL_MODE=NONE;
+IO_PORT "key_n[4]" IO_TYPE=LVCMOS15 PULL_MODE=NONE;
+
 // LEDs (0 = lit): dock LED2..LED5 
 IO_LOC  "led_n[0]" N16;
 IO_LOC  "led_n[1]" N14;
