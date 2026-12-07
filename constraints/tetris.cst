@@ -1,0 +1,13 @@
+// ---- 27 MHz oscillator -----------------------------------------------------
+IO_LOC  "clk_27m" H11;
+IO_PORT "clk_27m" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// ---- LEDs (0 = lit): dock LED2..LED5 ---------------------------------------
+IO_LOC  "led_n[0]" N16;
+IO_LOC  "led_n[1]" N14;
+IO_LOC  "led_n[2]" L14;
+IO_LOC  "led_n[3]" L16;
+IO_PORT "led_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "led_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "led_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "led_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;

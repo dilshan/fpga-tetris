@@ -1,0 +1,6 @@
+build/
+sim/out/
+impl/gwsynthesis/
+impl/pnr/
+impl/temp/
+*.gprj.user
