@@ -7,6 +7,9 @@
     <FileList>
         <File path="src/clock/clock_gen.v" type="file.verilog" enable="1"/>
         <File path="src/tetris_top.v" type="file.verilog" enable="1"/>
+        <File path="src/video/hdmi_tx.v" type="file.verilog" enable="1"/>
+        <File path="src/video/tmds_encoder.v" type="file.verilog" enable="1"/>
+        <File path="src/video/video_timing.v" type="file.verilog" enable="1"/>
         <File path="constraints/tetris.cst" type="file.cst" enable="1"/>
         <File path="constraints/tetris.sdc" type="file.sdc" enable="1"/>
     </FileList>

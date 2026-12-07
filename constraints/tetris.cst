@@ -1,8 +1,8 @@
-// ---- 27 MHz oscillator -----------------------------------------------------
+// 27 MHz oscillator
 IO_LOC  "clk_27m" H11;
 IO_PORT "clk_27m" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 
-// ---- LEDs (0 = lit): dock LED2..LED5 ---------------------------------------
+// LEDs (0 = lit): dock LED2..LED5 
 IO_LOC  "led_n[0]" N16;
 IO_LOC  "led_n[1]" N14;
 IO_LOC  "led_n[2]" L14;
@@ -11,3 +11,13 @@ IO_PORT "led_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 IO_PORT "led_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 IO_PORT "led_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 IO_PORT "led_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+
+// HDMI (positive pin, negative pin)
+IO_LOC  "tmds_clk_p" G16,H15;
+IO_LOC  "tmds_d_p[0]" H14,H16;
+IO_LOC  "tmds_d_p[1]" J15,K16;
+IO_LOC  "tmds_d_p[2]" K14,K15;
+IO_PORT "tmds_clk_p" PULL_MODE=NONE DRIVE=3.5;
+IO_PORT "tmds_d_p[0]" PULL_MODE=NONE DRIVE=3.5;
+IO_PORT "tmds_d_p[1]" PULL_MODE=NONE DRIVE=3.5;
+IO_PORT "tmds_d_p[2]" PULL_MODE=NONE DRIVE=3.5;
