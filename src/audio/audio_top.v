@@ -1,7 +1,18 @@
-module audio_top (
+module audio_top #(
+    parameter MUSIC_ENABLE = 1 // 0 = sound effects only
+) (
     input  wire clk,
     input  wire rst_n,
-    input  wire [4:0] key_held,
+    input  wire frame_tick,
+
+    input  wire music_play,
+    input  wire new_game,
+    input  wire ev_move,
+    input  wire ev_rotate,
+    input  wire ev_lock,
+    input  wire ev_line,
+    input  wire ev_tetris,
+    input  wire ev_over,
 
     output wire dac_bck,
     output wire dac_ws,
@@ -10,38 +21,37 @@ module audio_top (
 );
 
     wire        sample_tick;
+    wire signed [15:0] music, effects;
 
-    reg [12:0] increment;
+    music_player u_music (
+        .clk         (clk),
+        .rst_n       (rst_n),
+        .sample_tick (sample_tick),
+        .frame_tick  (frame_tick),
+        .play        (music_play && (MUSIC_ENABLE != 0)),
+        .restart     (new_game),
+        .sample      (music)
+    );
 
-    always @* begin
-        if      (key_held[0]) increment = 13'd2343;   // A4, 440 Hz
-        else if (key_held[1]) increment = 13'd2787;   // C5
-        else if (key_held[2]) increment = 13'd3511;   // E5
-        else if (key_held[3]) increment = 13'd4176;   // G5
-        else if (key_held[4]) increment = 13'd5574;   // C6
-        else                  increment = 13'd0;      // Silent.
-    end
-
-    reg [17:0]        phase;
-    reg signed [15:0] tone;
-
-    always @(posedge clk) begin
-        if (!rst_n) begin
-            phase <= 18'd0;
-            tone <= 16'sd0;
-        end else if (sample_tick) begin
-            phase <= phase + {5'd0, increment};
-            if (increment == 13'd0)
-                tone <= 16'sd0;
-            else
-                tone <= phase[17] ? -16'sd3000 : 16'sd3000;
-        end
-    end
+    sound_fx u_fx (
+        .clk         (clk),
+        .rst_n       (rst_n),
+        .sample_tick (sample_tick),
+        .frame_tick  (frame_tick),
+        .stop        (new_game),
+        .ev_move     (ev_move),
+        .ev_rotate   (ev_rotate),
+        .ev_lock     (ev_lock),
+        .ev_line     (ev_line),
+        .ev_tetris   (ev_tetris),
+        .ev_over     (ev_over),
+        .sample      (effects)
+    );
 
     pt8211_tx u_dac (
         .clk         (clk),
         .rst_n       (rst_n),
-        .sample      (tone),
+        .sample      (music + effects),
         .sample_tick (sample_tick),
         .dac_bck     (dac_bck),
         .dac_ws      (dac_ws),

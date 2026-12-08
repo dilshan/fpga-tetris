@@ -1,4 +1,6 @@
-module tetris_top (
+module tetris_top #(
+    parameter MUSIC_ENABLE = 1        // 0 = sound effects without music.
+) (
     input  wire       clk_27m,        // On-board oscillator.
     input  wire [4:0] key_n,          // Push buttons, 0 = pressed.
     output wire [3:0] led_n,           // LEDs, 0 = lit
@@ -71,6 +73,7 @@ module tetris_top (
     wire        flash_on;
     wire        game_title, game_playing, game_over;
     wire        line_clear;
+    wire        ev_move, ev_rotate, ev_lock, ev_line, ev_tetris, ev_over;
 
     wire [23:0] score_bcd;
     wire [11:0] lines_bcd;
@@ -100,6 +103,12 @@ module tetris_top (
         .game_playing  (game_playing),
         .game_over     (game_over),
         .line_clear    (line_clear),
+        .ev_move       (ev_move),
+        .ev_rotate     (ev_rotate),
+        .ev_lock       (ev_lock),
+        .ev_line       (ev_line),
+        .ev_tetris     (ev_tetris),
+        .ev_over       (ev_over),
         .score_bcd     (score_bcd),
         .lines_bcd     (lines_bcd),
         .level_bcd     (level_bcd)
@@ -159,10 +168,18 @@ module tetris_top (
     );
 
     // Audio.
-    audio_top u_audio (
+     audio_top #(.MUSIC_ENABLE (MUSIC_ENABLE)) u_audio (
         .clk        (clk_pixel),
         .rst_n      (rst_n),
-        .key_held   (key_held),
+        .frame_tick (frame_tick),
+        .music_play (game_playing),
+        .new_game   (new_game),
+        .ev_move    (ev_move),
+        .ev_rotate  (ev_rotate),
+        .ev_lock    (ev_lock),
+        .ev_line    (ev_line),
+        .ev_tetris  (ev_tetris),
+        .ev_over    (ev_over),
         .dac_bck    (dac_bck),
         .dac_ws     (dac_ws),
         .dac_din    (dac_din),

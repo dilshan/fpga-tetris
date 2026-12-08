@@ -6,7 +6,9 @@
     <Device name="GW2A-18C" pn="GW2A-LV18PG256C8/I7">gw2a18c-011</Device>
     <FileList>
         <File path="src/audio/audio_top.v" type="file.verilog" enable="1"/>
+        <File path="src/audio/music_player.v" type="file.verilog" enable="1"/>
         <File path="src/audio/pt8211_tx.v" type="file.verilog" enable="1"/>
+        <File path="src/audio/sound_fx.v" type="file.verilog" enable="1"/>
         <File path="src/clock/clock_gen.v" type="file.verilog" enable="1"/>
         <File path="src/game/collision.v" type="file.verilog" enable="1"/>
         <File path="src/game/game_core.v" type="file.verilog" enable="1"/>

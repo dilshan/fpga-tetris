@@ -33,6 +33,14 @@ module game_core #(
     output wire        game_over,
     output reg         line_clear,      // Pulse when lines are removed.
 
+    // Single clock event pulses (used for the sound effects).
+    output reg         ev_move,
+    output reg         ev_rotate,
+    output reg         ev_lock,
+    output reg         ev_line,
+    output reg         ev_tetris, 
+    output reg         ev_over,
+
     output wire [23:0] score_bcd,
     output wire [11:0] lines_bcd,
     output wire [7:0]  level_bcd
@@ -240,6 +248,16 @@ module game_core #(
         endcase
     endfunction
 
+    // Number of completed rows.
+    reg [4:0] full_count;
+    integer   n;
+
+    always @* begin
+        full_count = 5'd0;
+        for (n = 0; n < 20; n = n + 1)
+            full_count = full_count + {4'd0, row_full[n]};
+    end
+
     // ** Main state machine **
     always @(posedge clk) begin
 
@@ -248,6 +266,12 @@ module game_core #(
         score_award <= 1'b0;
         
         line_clear  <= 1'b0;
+        ev_move     <= 1'b0;
+        ev_rotate   <= 1'b0;
+        ev_lock     <= 1'b0;
+        ev_line     <= 1'b0;
+        ev_tetris   <= 1'b0;
+        ev_over     <= 1'b0;
 
         if (!rst_n) begin
             state       <= S_TITLE;
@@ -314,6 +338,7 @@ module game_core #(
                 end
 
                 S_SPAWN_CHECK: begin
+                    ev_over <= hit;
                     state   <= hit ? S_OVER : S_PLAY;
                 end
 
@@ -366,12 +391,15 @@ module game_core #(
                         piece_x <= cand_x;
                         piece_y <= cand_y;
                         score_soft <= falling && soft_active;
+                        ev_rotate  <= rotating;
+                        ev_move    <= !rotating && !falling;
                         state <= S_PLAY;
                     end else if (rotating && kick != 3'd4) begin
                         kick <= kick + 3'd1;
                         cand_x <= piece_x + kick_offset(kick + 3'd1);
                     end else if (falling) begin
                         lock_idx <= 2'd0;
+                        ev_lock  <= 1'b1;
                         state    <= S_LOCK;
                     end else begin
                         state <= S_PLAY;
@@ -387,6 +415,8 @@ module game_core #(
                 S_LINE_CHECK: begin
                     flash_timer <= 5'd0;
                     cleared <= 3'd0;
+                    ev_line <= (full_count != 5'd0) && (full_count < 5'd4);
+                    ev_tetris <= (full_count == 5'd4);
                     state <= (row_full != 20'd0) ? S_FLASH : S_SPAWN;
                 end
 
