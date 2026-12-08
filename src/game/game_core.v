@@ -322,7 +322,8 @@ module game_core #(
                         kick <= kick + 3'd1;
                         cand_x <= piece_x + kick_offset(kick + 3'd1);
                     end else if (falling) begin
-                        state <= S_SPAWN;
+                        lock_idx <= 2'd0;
+                        state    <= S_LOCK;
                     end else begin
                         state <= S_PLAY;
                     end
