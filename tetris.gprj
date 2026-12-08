@@ -10,7 +10,9 @@
         <File path="src/io/debounce.v" type="file.verilog" enable="1"/>
         <File path="src/io/led_status.v" type="file.verilog" enable="1"/>
         <File path="src/tetris_top.v" type="file.verilog" enable="1"/>
+        <File path="src/video/color_palette.v" type="file.verilog" enable="1"/>
         <File path="src/video/hdmi_tx.v" type="file.verilog" enable="1"/>
+        <File path="src/video/renderer.v" type="file.verilog" enable="1"/>
         <File path="src/video/tmds_encoder.v" type="file.verilog" enable="1"/>
         <File path="src/video/video_timing.v" type="file.verilog" enable="1"/>
         <File path="constraints/tetris.cst" type="file.cst" enable="1"/>

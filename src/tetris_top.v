@@ -55,44 +55,79 @@ module tetris_top (
         .key_held   (key_held)
     );
 
-    // Picture.
-    wire [7:0] red, green, blue;
-    wire       hsync_out, vsync_out, de_out;
+    wire [4:0]  board_row;
+    reg  [29:0] board_cells;
 
-    reg [9:0] box_x;
-    reg [9:0] box_y;
-    reg [2:0] box_color;
+    always @* begin
+        case (board_row)
+            5'd19:   board_cells = 30'o1122334455;
+            5'd18:   board_cells = 30'o6677001122;
+            5'd17:   board_cells = 30'o0000330044;
+            5'd16:   board_cells = 30'o0000000005;
+            default: board_cells = 30'o0000000000;
+        endcase
+    end
+
+    reg [4:0] piece_x, piece_y;       // Top-left corner of the 4x4 box.
+    reg [2:0] piece_type;             // Color 1..7.
+    reg [2:0] blink;
 
     always @(posedge clk_pixel) begin
+        if (frame_tick)
+            blink <= blink + 3'd1;
+
         if (!rst_n || new_game) begin
-            box_x     <= 10'd288;
-            box_y     <= 10'd64;
-            box_color <= 3'b111;
+            piece_x    <= 5'd3;
+            piece_y    <= 5'd0;
+            piece_type <= 3'd3;
         end else begin
-            if (move_left && box_x != 10'd0)
-                box_x <= box_x - 10'd32;
-            if (move_right && box_x != 10'd608)
-                box_x <= box_x + 10'd32;
+            if (move_left && piece_x != 5'd0)
+                piece_x <= piece_x - 5'd1;
+            if (move_right && piece_x != 5'd7)
+                piece_x <= piece_x + 5'd1;
             if (rotate)
-                box_color <= (box_color == 3'd1) ? 3'd7 : box_color - 3'd1;
-            if (frame_tick && soft_drop && box_y < 10'd416)
-                box_y <= box_y + 10'd4;
+                piece_type <= (piece_type == 3'd7) ? 3'd1 : piece_type + 3'd1;
+            if (frame_tick && soft_drop && blink[1:0] == 2'd0 && piece_y != 5'd14)
+                piece_y <= piece_y + 5'd1;
         end
     end
 
-    wire in_box = (x >= box_x) && (x < box_x + 10'd32) && (y >= box_y) && (y < box_y + 10'd32);
+    wire [15:0] piece_mask    = {4'b0100, 4'b1110, 4'b0000, 4'b0000};  // T
+    wire        piece_visible = 1'b1;
+    wire [2:0]  next_type     = 3'd2;
+    wire [15:0] next_mask     = {4'b0110, 4'b0110, 4'b0000, 4'b0000};  // O
+    wire [19:0] flash_rows    = key_held[4] ? 20'h80000 : 20'h00000;
+    wire        flash_on      = ~blink[2];
 
-    wire [3:0] slot     = x[9:6];                 // 64-pixel columns.
-    wire in_light = (y >= 10'd456) && (y < 10'd472) && (slot >= 4'd2) && (slot < 4'd7) && (x[5:0] >= 6'd8);
-    wire key_down = key_held[slot[2:0] - 3'd2];
+    // Picture
+    wire [7:0] red, green, blue;
+    wire       hsync_out, vsync_out, de_out;
 
-    assign red   = in_box ? {8{box_color[2]}} : in_light ? (key_down ? 8'h00 : 8'h50) : 8'h00;
-    assign green = in_box ? {8{box_color[1]}} : in_light ? (key_down ? 8'hFF : 8'h50) : 8'h00;
-    assign blue  = in_box ? {8{box_color[0]}} : in_light ? (key_down ? 8'h00 : 8'h50) : 8'h30;
-
-    assign hsync_out = hsync;
-    assign vsync_out = vsync;
-    assign de_out    = de;
+    renderer u_renderer (
+        .clk           (clk_pixel),
+        .x             (x),
+        .y             (y),
+        .hsync_in      (hsync),
+        .vsync_in      (vsync),
+        .de_in         (de),
+        .board_row     (board_row),
+        .board_cells   (board_cells),
+        .piece_type    (piece_type),
+        .piece_mask    (piece_mask),
+        .piece_x       (piece_x),
+        .piece_y       (piece_y),
+        .piece_visible (piece_visible),
+        .next_type     (next_type),
+        .next_mask     (next_mask),
+        .flash_rows    (flash_rows),
+        .flash_on      (flash_on),
+        .red           (red),
+        .green         (green),
+        .blue          (blue),
+        .hsync_out     (hsync_out),
+        .vsync_out     (vsync_out),
+        .de_out        (de_out)
+    );
 
     // HDMI (DVI) output.
     hdmi_tx u_hdmi (
