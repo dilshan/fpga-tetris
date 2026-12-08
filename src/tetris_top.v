@@ -6,7 +6,12 @@ module tetris_top (
     output wire       tmds_clk_p,     // HDMI differential pairs.
     output wire       tmds_clk_n,
     output wire [2:0] tmds_d_p,
-    output wire [2:0] tmds_d_n
+    output wire [2:0] tmds_d_n,
+
+    output wire       dac_bck,        // PT8211 audio DAC.
+    output wire       dac_ws,
+    output wire       dac_din,
+    output wire       amp_en
 );
 
     // Clocks and reset.
@@ -153,6 +158,18 @@ module tetris_top (
         .tmds_d_n   (tmds_d_n)
     );
 
+    // Audio.
+    audio_top u_audio (
+        .clk        (clk_pixel),
+        .rst_n      (rst_n),
+        .key_held   (key_held),
+        .dac_bck    (dac_bck),
+        .dac_ws     (dac_ws),
+        .dac_din    (dac_din),
+        .amp_en     (amp_en)
+    );
+
+    // Onboard LED.
     led_status u_leds (
         .clk          (clk_pixel),
         .rst_n        (rst_n),

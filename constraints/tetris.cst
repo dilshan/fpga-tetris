@@ -33,3 +33,13 @@ IO_PORT "tmds_clk_p" PULL_MODE=NONE DRIVE=3.5;
 IO_PORT "tmds_d_p[0]" PULL_MODE=NONE DRIVE=3.5;
 IO_PORT "tmds_d_p[1]" PULL_MODE=NONE DRIVE=3.5;
 IO_PORT "tmds_d_p[2]" PULL_MODE=NONE DRIVE=3.5;
+
+// Audio: PT8211 DAC and headphone amplifier
+IO_LOC  "dac_bck" N15;
+IO_LOC  "dac_ws"  P16;
+IO_LOC  "dac_din" P15;
+IO_LOC  "amp_en"  R16;      // 1 = amplifier on
+IO_PORT "dac_bck" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "dac_ws"  IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "dac_din" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "amp_en"  IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
