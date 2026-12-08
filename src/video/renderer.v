@@ -19,6 +19,13 @@ module renderer (
     input  wire [19:0] flash_rows,
     input  wire        flash_on,
 
+    input  wire        game_title,
+    input  wire        game_over,
+    input  wire [23:0] score_bcd,
+    input  wire [11:0] lines_bcd,
+    input  wire [7:0]  level_bcd,
+    input  wire [4:0]  key_held,
+
     // Picture.
     output reg  [7:0]  red,
     output reg  [7:0]  green,
@@ -88,15 +95,37 @@ module renderer (
     // Same test for the preview box.
     wire [4:0] pv_col = grid_col - 5'd12;
     wire [4:0] pv_row = grid_row - 5'd11;
-    wire on_next = next_mask[4'd15 - {pv_row[1:0], pv_col[1:0]}];
+    wire on_next = !game_title && next_mask[4'd15 - {pv_row[1:0], pv_col[1:0]}];
 
     wire [2:0] cell_color = in_preview ? (on_next  ? next_type  : 3'd0) : (on_piece ? piece_type : settled);
 
-    // Stage 1 registers.
+    // Text.
+    wire [7:0] ch;
+    wire [2:0] ch_color;
+    wire       in_msg_box;
+
+    text_layer u_text (
+        .col        (x[9:4]),
+        .row        (y[8:4]),
+        .game_title (game_title),
+        .game_over  (game_over),
+        .score_bcd  (score_bcd),
+        .lines_bcd  (lines_bcd),
+        .level_bcd  (level_bcd),
+        .key_held   (key_held),
+        .ch         (ch),
+        .ch_color   (ch_color),
+        .in_msg_box (in_msg_box)
+    );
+
+    // Registers.
+    reg [7:0] s1_ch;
+    reg [2:0] s1_ch_color;
+    reg [2:0] s1_font_x, s1_font_y;
     reg [4:0] s1_sub_x, s1_sub_y;
     reg [2:0] s1_cell_color;
-    reg s1_in_board, s1_in_preview, s1_in_frame, s1_flash;
-    reg s1_hsync, s1_vsync, s1_de;
+    reg       s1_in_board, s1_in_preview, s1_in_frame, s1_in_box, s1_flash;
+    reg       s1_hsync, s1_vsync, s1_de;
 
     always @(posedge clk) begin
         s1_sub_x      <= sub_x;
@@ -109,12 +138,27 @@ module renderer (
         s1_hsync      <= hsync_in;
         s1_vsync      <= vsync_in;
         s1_de         <= de_in;
+        s1_ch         <= ch;
+        s1_ch_color   <= ch_color;
+        s1_font_x     <= x[3:1];       // Characters are drawn at 2x size.
+        s1_font_y     <= y[3:1];
+        s1_in_box     <= in_msg_box;
     end
 
     // Color.
-    wire [23:0] block_rgb;
+    wire text_pixel;
+
+    font_rom u_font (
+        .ch    (s1_ch),
+        .col   (s1_font_x),
+        .row   (s1_font_y),
+        .pixel (text_pixel)
+    );
+
+    wire [23:0] block_rgb, text_rgb;
 
     color_palette u_block_color (.index (s1_cell_color), .rgb (block_rgb));
+    color_palette u_text_color  (.index (s1_ch_color),   .rgb (text_rgb));
 
     // Give some 3D effect.
     wire edge_gap   = (s1_sub_x == 5'd0)  || (s1_sub_y == 5'd0);
@@ -127,7 +171,9 @@ module renderer (
     reg [23:0] pixel;
 
     always @* begin
-        if (s1_in_board || s1_in_preview) begin
+        if (s1_in_box) begin
+            pixel = text_pixel ? text_rgb : 24'h101030;
+        end else if (s1_in_board || s1_in_preview) begin
             if (s1_in_board && s1_flash)              // Completed line.
                 pixel = 24'hFFFFFF;
             else if (s1_cell_color == 3'd0)           // Empty cell.
@@ -143,7 +189,7 @@ module renderer (
         end else if (s1_in_frame) begin
             pixel = 24'h8080A0;
         end else begin
-            pixel = 24'h000018;
+            pixel = text_pixel ? text_rgb : 24'h000018;
         end
     end
 

@@ -99,6 +99,20 @@ module tetris_top (
     wire [19:0] flash_rows    = key_held[4] ? 20'h80000 : 20'h00000;
     wire        flash_on      = ~blink[2];
 
+    reg game_title;
+
+    always @(posedge clk_pixel) begin
+        if (!rst_n)
+            game_title <= 1'b1;
+        else if (new_game)
+            game_title <= 1'b0;
+    end
+
+    wire        game_over = (piece_y == 5'd14);
+    wire [23:0] score_bcd = 24'h012345;
+    wire [11:0] lines_bcd = {9'd0, piece_x[2:0]};
+    wire [7:0]  level_bcd = {5'd0, piece_type};
+
     // Picture
     wire [7:0] red, green, blue;
     wire       hsync_out, vsync_out, de_out;
@@ -121,6 +135,12 @@ module tetris_top (
         .next_mask     (next_mask),
         .flash_rows    (flash_rows),
         .flash_on      (flash_on),
+        .game_title    (game_title),
+        .game_over     (game_over),
+        .score_bcd     (score_bcd),
+        .lines_bcd     (lines_bcd),
+        .level_bcd     (level_bcd),
+        .key_held      (key_held),
         .red           (red),
         .green         (green),
         .blue          (blue),
