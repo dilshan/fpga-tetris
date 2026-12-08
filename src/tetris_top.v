@@ -67,6 +67,10 @@ module tetris_top (
     wire        game_title, game_playing, game_over;
     wire        line_clear;
 
+    wire [23:0] score_bcd;
+    wire [11:0] lines_bcd;
+    wire [7:0]  level_bcd;
+
     game_core u_game (
         .clk           (clk_pixel),
         .rst_n         (rst_n),
@@ -90,12 +94,11 @@ module tetris_top (
         .game_title    (game_title),
         .game_playing  (game_playing),
         .game_over     (game_over),
-        .line_clear    (line_clear)
+        .line_clear    (line_clear),
+        .score_bcd     (score_bcd),
+        .lines_bcd     (lines_bcd),
+        .level_bcd     (level_bcd)
     );
-
-    wire [23:0] score_bcd  = 24'd0;
-    wire [11:0] lines_bcd  = 12'd0;
-    wire [7:0]  level_bcd  = 8'd0;
 
     // Picture
     wire [7:0] red, green, blue;

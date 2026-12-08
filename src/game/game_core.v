@@ -31,7 +31,11 @@ module game_core #(
     output wire        game_title,
     output wire        game_playing,
     output wire        game_over,
-    output reg         line_clear      // Pulse when lines are removed.
+    output reg         line_clear,      // Pulse when lines are removed.
+
+    output wire [23:0] score_bcd,
+    output wire [11:0] lines_bcd,
+    output wire [7:0]  level_bcd
 );
 
     localparam [3:0] S_TITLE       = 4'd0,
@@ -116,9 +120,48 @@ module game_core #(
     );
 
     // Score.
-    reg  [2:0] cleared;
+    reg        score_clear;
+    reg        score_soft;               // +1 point for a soft-dropped row
+    reg        score_award;              // lines were completed
+    reg  [2:0] cleared;                  // how many (1..4)
+    wire [3:0] level;                    // binary level, 0..15
 
-    wire [5:0] gravity_frames = 6'd48;
+    score_unit u_score (
+        .clk       (clk),
+        .rst_n     (rst_n),
+        .clear     (score_clear),
+        .soft_step (score_soft),
+        .award     (score_award),
+        .num_lines (cleared),
+        .score_bcd (score_bcd),
+        .lines_bcd (lines_bcd),
+        .level_bcd (level_bcd),
+        .level     (level)
+    );
+
+    // Gravity.
+    reg [5:0] gravity_frames;
+
+    always @* begin
+        case (level)
+            4'd0:    gravity_frames = 6'd48;
+            4'd1:    gravity_frames = 6'd43;
+            4'd2:    gravity_frames = 6'd38;
+            4'd3:    gravity_frames = 6'd33;
+            4'd4:    gravity_frames = 6'd28;
+            4'd5:    gravity_frames = 6'd23;
+            4'd6:    gravity_frames = 6'd18;
+            4'd7:    gravity_frames = 6'd13;
+            4'd8:    gravity_frames = 6'd8;
+            4'd9:    gravity_frames = 6'd6;
+            4'd10:   gravity_frames = 6'd5;
+            4'd11:   gravity_frames = 6'd5;
+            4'd12:   gravity_frames = 6'd5;
+            4'd13:   gravity_frames = 6'd4;
+            4'd14:   gravity_frames = 6'd4;
+            default: gravity_frames = 6'd3;
+        endcase
+    end
 
     // Soft drop must be released and pressed again for each new piece.
     reg  soft_armed;
@@ -200,6 +243,10 @@ module game_core #(
     // ** Main state machine **
     always @(posedge clk) begin
 
+        score_clear <= 1'b0;
+        score_soft  <= 1'b0;
+        score_award <= 1'b0;
+        
         line_clear  <= 1'b0;
 
         if (!rst_n) begin
@@ -230,6 +277,7 @@ module game_core #(
         end else if (new_game) begin
             state       <= S_WIPE;
             wipe_row    <= 5'd0;
+            score_clear <= 1'b1;
         end else begin
 
             if (!soft_drop)
@@ -317,6 +365,7 @@ module game_core #(
                         piece_rot <= cand_rot;
                         piece_x <= cand_x;
                         piece_y <= cand_y;
+                        score_soft <= falling && soft_active;
                         state <= S_PLAY;
                     end else if (rotating && kick != 3'd4) begin
                         kick <= kick + 3'd1;
@@ -366,6 +415,7 @@ module game_core #(
 
                 S_FILL: begin
                     if (dst_row == 5'd0) begin
+                        score_award <= 1'b1;
                         line_clear  <= 1'b1;
                         state <= S_SPAWN;
                     end
