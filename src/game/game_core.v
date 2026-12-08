@@ -1,4 +1,6 @@
-module game_core (
+module game_core #(
+    parameter FLASH_FRAMES = 24        // How long completed lines blink
+) (
     input  wire        clk,
     input  wire        rst_n,
     input  wire        frame_tick,     // 60 Hz
@@ -21,10 +23,15 @@ module game_core (
     output reg  [2:0]  next_type,
     output wire [15:0] next_mask,
 
+    // Line clear animation.
+    output wire [19:0] flash_rows,
+    output wire        flash_on,
+
     // Status.
     output wire        game_title,
     output wire        game_playing,
-    output wire        game_over
+    output wire        game_over,
+    output reg         line_clear      // Pulse when lines are removed.
 );
 
     localparam [3:0] S_TITLE       = 4'd0,
@@ -67,6 +74,7 @@ module game_core (
 
     // One "occupied" bit per cell.
     wire [199:0] occupied;
+    wire [19:0] row_full;
 
     genvar r, c;
     generate
@@ -74,6 +82,7 @@ module game_core (
             for (c = 0; c < 10; c = c + 1) begin : g_col
                 assign occupied[r*10 + c] = |board[r][c*3 +: 3];
             end
+            assign row_full[r] = &occupied[r*10 +: 10];
         end
     endgenerate
 
@@ -98,12 +107,44 @@ module game_core (
         .hit      (hit)
     );
 
+    wire [2:0] random_piece;
+
+    random_gen u_random (
+        .clk   (clk),
+        .rst_n (rst_n),
+        .piece (random_piece)
+    );
+
+    // Score.
+    reg  [2:0] cleared;
+
     wire [5:0] gravity_frames = 6'd48;
 
     // Soft drop must be released and pressed again for each new piece.
     reg  soft_armed;
     wire soft_active = soft_drop && soft_armed;
     wire [5:0] fall_period = soft_active ? SOFT_FRAMES : gravity_frames;
+
+    // Locking the piece into the board.
+    reg  [1:0] lock_idx;
+    wire [4:0] lock_row  = piece_y + {3'd0, lock_idx};
+    wire [3:0] lock_bits = piece_mask[(3 - lock_idx) * 4 +: 4]; // MSB = left
+    wire [3:0] lock_lsb  = {lock_bits[0], lock_bits[1], lock_bits[2], lock_bits[3]};
+    wire [15:0] lock_shift = {12'd0, lock_lsb} << (piece_x[3:0] + 4'd3);
+    wire [9:0]  covered      = lock_shift[12:3];
+
+    wire [29:0] lock_data;
+    wire [29:0] lock_old = board[(lock_row < 5'd20) ? lock_row : 5'd0];
+
+    generate
+        for (c = 0; c < 10; c = c + 1) begin : g_merge
+            assign lock_data[c*3 +: 3] = covered[c] ? piece_type : lock_old[c*3 +: 3];
+        end
+    endgenerate
+
+    // Line removal.
+    reg [4:0] src_row, dst_row;
+    reg [4:0] flash_timer;
 
     // Write port.
     reg [4:0] wipe_row;
@@ -117,13 +158,20 @@ module game_core (
             S_WIPE: begin
                 wr_en  = 1'b1;
                 wr_row = wipe_row;
-                case (wipe_row)
-                    5'd19: wr_data = 30'o1122334455;
-                    5'd18: wr_data = 30'o6677001122;
-                    5'd17: wr_data = 30'o0000330044;
-                    5'd16: wr_data = 30'o0000000005;
-                    default: wr_data = 30'd0;
-                endcase
+            end
+            S_LOCK: begin
+                wr_en   = (covered != 10'd0) && (lock_row < 5'd20);
+                wr_row  = lock_row;
+                wr_data = lock_data;
+            end
+            S_COMPACT: begin
+                wr_en   = !row_full[src_row];
+                wr_row  = dst_row;
+                wr_data = board[src_row];
+            end
+            S_FILL: begin
+                wr_en  = 1'b1;
+                wr_row = dst_row;
             end
             default: ;
         endcase
@@ -152,6 +200,8 @@ module game_core (
     // ** Main state machine **
     always @(posedge clk) begin
 
+        line_clear  <= 1'b0;
+
         if (!rst_n) begin
             state       <= S_TITLE;
             piece_type  <= 3'd1;
@@ -163,6 +213,11 @@ module game_core (
             cand_x      <= SPAWN_X;
             cand_y      <= 5'd0;
             wipe_row    <= 5'd0;
+            lock_idx    <= 2'd0;
+            src_row     <= 5'd0;
+            dst_row     <= 5'd0;
+            cleared     <= 3'd0;
+            flash_timer <= 5'd0;
             fall_timer  <= 6'd0;
             soft_armed  <= 1'b0;
             pend_rotate <= 1'b0;
@@ -186,7 +241,7 @@ module game_core (
 
                 S_WIPE: begin
                     if (wipe_row == 5'd19) begin
-                        next_type <= 3'd1;
+                        next_type <= random_piece;
                         state <= S_SPAWN;
                     end
                     wipe_row <= wipe_row + 5'd1;
@@ -194,7 +249,7 @@ module game_core (
 
                 S_SPAWN: begin
                     piece_type  <= next_type;
-                    next_type   <= (next_type == 3'd7) ? 3'd1 : next_type + 3'd1;
+                    next_type   <= random_piece;
                     piece_rot   <= 2'd0;
                     piece_x     <= SPAWN_X;
                     piece_y     <= 5'd0;
@@ -273,6 +328,49 @@ module game_core (
                     end
                 end
 
+                S_LOCK: begin
+                    if (lock_idx == 2'd3)
+                        state <= S_LINE_CHECK;
+                    lock_idx <= lock_idx + 2'd1;
+                end
+
+                S_LINE_CHECK: begin
+                    flash_timer <= 5'd0;
+                    cleared <= 3'd0;
+                    state <= (row_full != 20'd0) ? S_FLASH : S_SPAWN;
+                end
+
+                S_FLASH: begin
+                    if (frame_tick) begin
+                        if (flash_timer == FLASH_FRAMES - 1) begin
+                            src_row <= 5'd19;
+                            dst_row <= 5'd19;
+                            state <= S_COMPACT;
+                        end
+                        flash_timer <= flash_timer + 5'd1;
+                    end
+                end
+
+                S_COMPACT: begin
+                    if (row_full[src_row])
+                        cleared <= cleared + 3'd1;
+                    else
+                        dst_row <= dst_row - 5'd1;
+
+                    if (src_row == 5'd0)
+                        state <= S_FILL;
+                    else
+                        src_row <= src_row - 5'd1;
+                end
+
+                S_FILL: begin
+                    if (dst_row == 5'd0) begin
+                        line_clear  <= 1'b1;
+                        state <= S_SPAWN;
+                    end
+                    dst_row <= dst_row - 5'd1;
+                end
+
                 default: state <= S_TITLE;
             endcase
         end
@@ -284,5 +382,8 @@ module game_core (
     assign game_playing = !game_title && !game_over;
 
     assign piece_visible = (state == S_SPAWN_CHECK) || (state == S_PLAY) || (state == S_TRY) || (state == S_LOCK) || (state == S_OVER);
+
+    assign flash_rows = (state == S_FLASH) ? row_full : 20'd0;
+    assign flash_on   = ~flash_timer[2];
 
 endmodule

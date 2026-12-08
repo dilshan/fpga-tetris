@@ -62,7 +62,10 @@ module tetris_top (
     wire [15:0] piece_mask, next_mask;
     wire [4:0]  piece_x, piece_y;
     wire        piece_visible;
+    wire [19:0] flash_rows;
+    wire        flash_on;
     wire        game_title, game_playing, game_over;
+    wire        line_clear;
 
     game_core u_game (
         .clk           (clk_pixel),
@@ -82,14 +85,14 @@ module tetris_top (
         .piece_visible (piece_visible),
         .next_type     (next_type),
         .next_mask     (next_mask),
+        .flash_rows    (flash_rows),
+        .flash_on      (flash_on),
         .game_title    (game_title),
         .game_playing  (game_playing),
-        .game_over     (game_over)
+        .game_over     (game_over),
+        .line_clear    (line_clear)
     );
 
-    wire [19:0] flash_rows = 20'd0;
-    wire        flash_on   = 1'b0;
-    wire        line_clear = 1'b0;
     wire [23:0] score_bcd  = 24'd0;
     wire [11:0] lines_bcd  = 12'd0;
     wire [7:0]  level_bcd  = 8'd0;

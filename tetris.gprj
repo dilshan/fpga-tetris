@@ -8,6 +8,7 @@
         <File path="src/clock/clock_gen.v" type="file.verilog" enable="1"/>
         <File path="src/game/collision.v" type="file.verilog" enable="1"/>
         <File path="src/game/game_core.v" type="file.verilog" enable="1"/>
+        <File path="src/game/random_gen.v" type="file.verilog" enable="1"/>
         <File path="src/game/tetromino_rom.v" type="file.verilog" enable="1"/>
         <File path="src/io/button_ctrl.v" type="file.verilog" enable="1"/>
         <File path="src/io/debounce.v" type="file.verilog" enable="1"/>
