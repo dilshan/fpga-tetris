@@ -19,6 +19,8 @@ module music_player #(
     reg [5:0] index;
     reg [7:0] entry;
 
+    // Melody based on 19th century Russian folk song - Korobeiniki.
+    // https://en.wikipedia.org/wiki/Korobeiniki
     always @* begin : score
         case (index)
             // Part A.

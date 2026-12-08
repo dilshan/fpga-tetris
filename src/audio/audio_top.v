@@ -1,5 +1,5 @@
 module audio_top #(
-    parameter MUSIC_ENABLE = 1 // 0 = sound effects only
+    parameter MUSIC_ENABLE = 1  // 0 = sound effects only.
 ) (
     input  wire clk,
     input  wire rst_n,
