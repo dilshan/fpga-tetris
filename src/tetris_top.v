@@ -55,63 +55,44 @@ module tetris_top (
         .key_held   (key_held)
     );
 
+    // Game.
     wire [4:0]  board_row;
-    reg  [29:0] board_cells;
+    wire [29:0] board_cells;
+    wire [2:0]  piece_type, next_type;
+    wire [15:0] piece_mask, next_mask;
+    wire [4:0]  piece_x, piece_y;
+    wire        piece_visible;
+    wire        game_title, game_playing, game_over;
 
-    always @* begin
-        case (board_row)
-            5'd19:   board_cells = 30'o1122334455;
-            5'd18:   board_cells = 30'o6677001122;
-            5'd17:   board_cells = 30'o0000330044;
-            5'd16:   board_cells = 30'o0000000005;
-            default: board_cells = 30'o0000000000;
-        endcase
-    end
+    game_core u_game (
+        .clk           (clk_pixel),
+        .rst_n         (rst_n),
+        .frame_tick    (frame_tick),
+        .move_left     (move_left),
+        .move_right    (move_right),
+        .rotate        (rotate),
+        .soft_drop     (soft_drop),
+        .new_game      (new_game),
+        .rd_row        (board_row),
+        .rd_cells      (board_cells),
+        .piece_type    (piece_type),
+        .piece_mask    (piece_mask),
+        .piece_x       (piece_x),
+        .piece_y       (piece_y),
+        .piece_visible (piece_visible),
+        .next_type     (next_type),
+        .next_mask     (next_mask),
+        .game_title    (game_title),
+        .game_playing  (game_playing),
+        .game_over     (game_over)
+    );
 
-    reg [4:0] piece_x, piece_y;       // Top-left corner of the 4x4 box.
-    reg [2:0] piece_type;             // Color 1..7.
-    reg [2:0] blink;
-
-    always @(posedge clk_pixel) begin
-        if (frame_tick)
-            blink <= blink + 3'd1;
-
-        if (!rst_n || new_game) begin
-            piece_x    <= 5'd3;
-            piece_y    <= 5'd0;
-            piece_type <= 3'd3;
-        end else begin
-            if (move_left && piece_x != 5'd0)
-                piece_x <= piece_x - 5'd1;
-            if (move_right && piece_x != 5'd7)
-                piece_x <= piece_x + 5'd1;
-            if (rotate)
-                piece_type <= (piece_type == 3'd7) ? 3'd1 : piece_type + 3'd1;
-            if (frame_tick && soft_drop && blink[1:0] == 2'd0 && piece_y != 5'd14)
-                piece_y <= piece_y + 5'd1;
-        end
-    end
-
-    wire [15:0] piece_mask    = {4'b0100, 4'b1110, 4'b0000, 4'b0000};  // T
-    wire        piece_visible = 1'b1;
-    wire [2:0]  next_type     = 3'd2;
-    wire [15:0] next_mask     = {4'b0110, 4'b0110, 4'b0000, 4'b0000};  // O
-    wire [19:0] flash_rows    = key_held[4] ? 20'h80000 : 20'h00000;
-    wire        flash_on      = ~blink[2];
-
-    reg game_title;
-
-    always @(posedge clk_pixel) begin
-        if (!rst_n)
-            game_title <= 1'b1;
-        else if (new_game)
-            game_title <= 1'b0;
-    end
-
-    wire        game_over = (piece_y == 5'd14);
-    wire [23:0] score_bcd = 24'h012345;
-    wire [11:0] lines_bcd = {9'd0, piece_x[2:0]};
-    wire [7:0]  level_bcd = {5'd0, piece_type};
+    wire [19:0] flash_rows = 20'd0;
+    wire        flash_on   = 1'b0;
+    wire        line_clear = 1'b0;
+    wire [23:0] score_bcd  = 24'd0;
+    wire [11:0] lines_bcd  = 12'd0;
+    wire [7:0]  level_bcd  = 8'd0;
 
     // Picture
     wire [7:0] red, green, blue;
@@ -170,9 +151,9 @@ module tetris_top (
         .clk          (clk_pixel),
         .rst_n        (rst_n),
         .frame_tick   (frame_tick),
-        .game_playing (soft_drop),
-        .game_over    (key_held[4]),
-        .line_clear   (rotate),
+        .game_playing (game_playing),
+        .game_over    (game_over),
+        .line_clear   (line_clear),
         .led_n        (led_n)
     );
 
