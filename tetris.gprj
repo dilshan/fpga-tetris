@@ -23,6 +23,7 @@
         <File path="src/video/color_palette.v" type="file.verilog" enable="1"/>
         <File path="src/video/font_rom.v" type="file.verilog" enable="1"/>
         <File path="src/video/hdmi_tx.v" type="file.verilog" enable="1"/>
+        <File path="src/video/icon_layer.v" type="file.verilog" enable="1"/>
         <File path="src/video/renderer.v" type="file.verilog" enable="1"/>
         <File path="src/video/text_layer.v" type="file.verilog" enable="1"/>
         <File path="src/video/tmds_encoder.v" type="file.verilog" enable="1"/>

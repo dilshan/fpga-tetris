@@ -24,7 +24,7 @@ module renderer (
     input  wire [23:0] score_bcd,
     input  wire [11:0] lines_bcd,
     input  wire [7:0]  level_bcd,
-    input  wire [4:0]  key_held,
+    input  wire [1:0]  mute,
 
     // Picture.
     output reg  [7:0]  red,
@@ -112,7 +112,6 @@ module renderer (
         .score_bcd  (score_bcd),
         .lines_bcd  (lines_bcd),
         .level_bcd  (level_bcd),
-        .key_held   (key_held),
         .ch         (ch),
         .ch_color   (ch_color),
         .in_msg_box (in_msg_box)
@@ -144,6 +143,19 @@ module renderer (
         s1_font_y     <= y[3:1];
         s1_in_box     <= in_msg_box;
     end
+
+    // Mute icons.
+    wire        icon_on;
+    wire [23:0] icon_rgb;
+
+    icon_layer u_icons (
+        .clk      (clk),
+        .x        (x),
+        .y        (y),
+        .mute     (mute),
+        .icon_on  (icon_on),
+        .icon_rgb (icon_rgb)
+    );
 
     // Color.
     wire text_pixel;
@@ -189,7 +201,7 @@ module renderer (
         end else if (s1_in_frame) begin
             pixel = 24'h8080A0;
         end else begin
-            pixel = text_pixel ? text_rgb : 24'h000018;
+            pixel = icon_on ? icon_rgb : text_pixel ? text_rgb : 24'h000018;
         end
     end
 

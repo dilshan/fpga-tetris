@@ -6,7 +6,6 @@ module text_layer (
     input  wire [23:0] score_bcd,     // 6 digits.
     input  wire [11:0] lines_bcd,     // 3 digits.
     input  wire [7:0]  level_bcd,     // 2 digits.
-    input  wire [4:0]  key_held,      // Highlights the key list.
     output reg  [7:0]  ch,
     output reg  [2:0]  ch_color,      // Index into color_palette.
     output reg         in_msg_box     // Inside the pop-up message window ?
@@ -87,30 +86,6 @@ module text_layer (
                         6'd7: ch_color = CYAN;
                         default: ch_color = PURPLE;
                     endcase
-                end
-                5'd17: begin
-                    ch = str_char("KEYS", 4, 2, col);
-                    ch_color = CYAN;
-                end
-                5'd19: begin
-                    ch = str_char("LEFT", 4, 2, col);
-                    ch_color = key_held[0] ? YELLOW : GREY;
-                end
-                5'd21: begin
-                    ch = str_char("RIGHT", 5, 2, col);
-                    ch_color = key_held[1] ? YELLOW : GREY;
-                end
-                5'd23: begin
-                    ch = str_char("ROTATE", 6, 2, col);
-                    ch_color = key_held[2] ? YELLOW : GREY;
-                end
-                5'd25: begin
-                    ch = str_char("DROP", 4, 2, col);
-                    ch_color = key_held[3] ? YELLOW : GREY;
-                end
-                5'd27: begin
-                    ch = str_char("NEW GAME", 8, 2, col);
-                    ch_color = key_held[4] ? YELLOW : GREY;
                 end
                 default: ;
             endcase

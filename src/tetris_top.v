@@ -153,7 +153,7 @@ module tetris_top #(
         .score_bcd     (score_bcd),
         .lines_bcd     (lines_bcd),
         .level_bcd     (level_bcd),
-        .key_held      (key_held),
+        .mute          (mute),
         .red           (red),
         .green         (green),
         .blue          (blue),
