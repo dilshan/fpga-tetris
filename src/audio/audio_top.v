@@ -14,6 +14,9 @@ module audio_top #(
     input  wire ev_tetris,
     input  wire ev_over,
 
+    input  wire mute_music,
+    input  wire mute_sfx,
+
     output wire dac_bck,
     output wire dac_ws,
     output wire dac_din,
@@ -22,6 +25,8 @@ module audio_top #(
 
     wire        sample_tick;
     wire signed [15:0] music, effects;
+    wire signed [15:0] music_out = mute_music ? 16'sd0 : music;
+    wire signed [15:0] sfx_out   = mute_sfx   ? 16'sd0 : effects;
 
     music_player u_music (
         .clk         (clk),
@@ -51,7 +56,7 @@ module audio_top #(
     pt8211_tx u_dac (
         .clk         (clk),
         .rst_n       (rst_n),
-        .sample      (music + effects),
+        .sample      (music_out + sfx_out),
         .sample_tick (sample_tick),
         .dac_bck     (dac_bck),
         .dac_ws      (dac_ws),

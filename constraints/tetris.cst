@@ -43,3 +43,19 @@ IO_PORT "dac_bck" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 IO_PORT "dac_ws"  IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 IO_PORT "dac_din" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 IO_PORT "amp_en"  IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+
+// External keypad on (MIC ARRAY Header) (common to GND, internal pull-ups)
+IO_LOC  "pad_n[0]" T8;      // Left
+IO_LOC  "pad_n[1]" P8;      // Right
+IO_LOC  "pad_n[2]" R8;      // Up     : Rotate
+IO_LOC  "pad_n[3]" T7;      // Down   : Soft drop
+IO_LOC  "pad_n[4]" T6;      // Center : New game
+IO_LOC  "pad_n[5]" P6;      // A      : Mute music
+IO_LOC  "pad_n[6]" P9;      // B      : Mute effects
+IO_PORT "pad_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_PORT "pad_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_PORT "pad_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_PORT "pad_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_PORT "pad_n[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_PORT "pad_n[5]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_PORT "pad_n[6]" IO_TYPE=LVCMOS33 PULL_MODE=UP;

@@ -3,7 +3,8 @@ module tetris_top #(
 ) (
     input  wire       clk_27m,        // On-board oscillator.
     input  wire [4:0] key_n,          // Push buttons, 0 = pressed.
-    output wire [3:0] led_n,           // LEDs, 0 = lit
+    input  wire [6:0] pad_n,          // external keypad, 0 = pressed
+    output wire [3:0] led_n,          // LEDs, 0 = lit
 
     output wire       tmds_clk_p,     // HDMI differential pairs.
     output wire       tmds_clk_n,
@@ -49,11 +50,22 @@ module tetris_top #(
     wire       soft_drop;
     wire [4:0] key_held;
 
+    wire [4:0] keys_n = key_n & pad_n[4:0];
+
+    wire [1:0] mute;
+
+    mute_ctrl u_mute (
+        .clk   (clk_pixel),
+        .rst_n (rst_n),
+        .key_n (pad_n[6:5]),
+        .mute  (mute)
+    );
+
     button_ctrl u_buttons (
         .clk        (clk_pixel),
         .rst_n      (rst_n),
         .frame_tick (frame_tick),
-        .key_n      (key_n),
+        .key_n      (keys_n),
         .move_left  (move_left),
         .move_right (move_right),
         .rotate     (rotate),
@@ -180,6 +192,8 @@ module tetris_top #(
         .ev_line    (ev_line),
         .ev_tetris  (ev_tetris),
         .ev_over    (ev_over),
+        .mute_music (mute[0]),
+        .mute_sfx   (mute[1]),
         .dac_bck    (dac_bck),
         .dac_ws     (dac_ws),
         .dac_din    (dac_din),
