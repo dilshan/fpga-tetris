@@ -127,7 +127,7 @@ module text_layer (
                         6'd29: ch = digit(level_bcd[3:0]);
                         default: ;
                     endcase
-                5'd15: begin
+                5'd21: begin
                     ch = str_char("NEXT", 4, 29, col);
                     ch_color = CYAN;
                 end

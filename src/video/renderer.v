@@ -77,7 +77,7 @@ module renderer (
 
     wire grid_on    = grid_x_on && grid_y_on;
     wire in_board   = grid_on && (grid_col < 5'd10) && (grid_row < 5'd20);
-    wire in_preview = grid_on && (grid_col >= 5'd12) && (grid_col < 5'd16) && (grid_row >= 5'd11) && (grid_row < 5'd15);
+    wire in_preview = grid_on && (grid_col >= 5'd12) && (grid_col < 5'd16) && (grid_row >= 5'd16) && (grid_row < 5'd20);
 
     wire in_frame = (x >= BOARD_X - BORDER) && (x < BOARD_X + 10*CELL + BORDER) && (y >= BOARD_Y - BORDER) && (y < BOARD_Y + 20*CELL + BORDER);
 
@@ -94,7 +94,7 @@ module renderer (
 
     // Same test for the preview box.
     wire [4:0] pv_col = grid_col - 5'd12;
-    wire [4:0] pv_row = grid_row - 5'd11;
+    wire [4:0] pv_row = grid_row - 5'd16;
     wire on_next = !game_title && next_mask[4'd15 - {pv_row[1:0], pv_col[1:0]}];
 
     wire [2:0] cell_color = in_preview ? (on_next  ? next_type  : 3'd0) : (on_piece ? piece_type : settled);
