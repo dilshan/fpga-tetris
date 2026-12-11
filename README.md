@@ -1,8 +1,8 @@
 # FPGA Tetris for Tang Primer 20K
 
-This project contains a classic Tetris game as a soft-core for the Sipeed Tang Primer 20K FPGA development board. The board is based on the Gowin GW2A-LV18PG256C8/I7 FPGA base SoM.
+This project contains a classic Tetris game as a soft-core for the [Sipeed Tang Primer 20K](https://wiki.sipeed.com/hardware/en/tang/tang-primer-20k/primer-20k.html) FPGA development board. The board is based on the [Gowin GW2A-LV18PG256C8/I7](https://www.gowinsemi.com/upload/database_doc/1830/document/6a595641cd97e.pdf) FPGA base SoM.
 
-Video output is provided through the dock's HDMI connector at a 640×480 resolution and 60 Hz refresh rate. Music and sound effects are generated using the dock's PT8211 DAC and output through the 3.5 mm jack on the board.
+Video output is provided through the dock's HDMI connector at a 640×480 resolution and 60 Hz refresh rate. Music and sound effects are generated using the dock's [PT8211](https://www.princeton.com.tw/Portals/0/activeforums_Attach/PT8211_s.pdf) DAC and output through the 3.5 mm jack on the board.
 
 To control the game, you can use the onboard buttons or attach an external joystick module through the MIC-ARRAY (*J14*) header. The pinouts and mapping between the board and the joystick module are shown below.
 
@@ -36,6 +36,15 @@ For debugging purposes, the onboard LEDs provide the following information.
 | LED4 | Lights for half a second on a line clear. |
 | LED5 | Blinks when the game is lost.             |
 
+## Components
+
+To run FPGA Tetris, you need the following components:
+
+* [Sipeed Tang Primer 20K FPGA development board](https://s.click.aliexpress.com/e/_c2xM0OeH).
+* HDMI display and cable.
+* Headphones or speakers (3.5mm audio input).
+* Optional external [joystick module](https://s.click.aliexpress.com/e/_c3aQHokt) and 8-way [male-to-female jumper cable](https://s.click.aliexpress.com/e/_c3KFpk2d).
+
 ## Build and program the FPGA
 
 To build the source code, download and install Gowin EDA version 1.9.12 or newer. (*This project was built using the full version of Gowin EDA 1.9.12.04.*) After installation, follow the steps below.
@@ -47,7 +56,7 @@ To build the source code, download and install Gowin EDA version 1.9.12 or newer
 3. Open the **Programmer** from the **Tools** menu or from the Gowin EDA installation directory (located at `Programmer/bin/programmer`).
 4. Choose your programming mode:
    * To try it out, select **SRAM Mode > SRAM Program** (lost at power-off).
-   * To keep it permanent, select **External Flash Mode > exFlash Erase, Program**.
+   * To keep it permanent, select **External Flash Mode > exFlash Erase, Program thru GAO-Bridge**.
 5. Select `impl/pnr/tetris.fs` and program.
 
 > **Note:** For dock revisions before 3714, set DIP switch 1 down to enable the core board. If LED0 and LED1 stay lit and nothing happens, this is the cause.
