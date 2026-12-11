@@ -1,3 +1,10 @@
+/******************************************************************************
+ * FPGA Tetris for Tang Primer 20K.
+ * 
+ * SPDX-FileCopyrightText: 2026 Dilshan R Jayakody <jayakody2000lk@gmail.com>
+ * SPDX-License-Identifier: MIT
+******************************************************************************/
+
 module clock_gen (
     input  wire clk_27m,
     output wire clk_pixel,    // 25.2 MHz

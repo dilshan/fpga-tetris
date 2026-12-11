@@ -1,3 +1,10 @@
+/******************************************************************************
+ * FPGA Tetris for Tang Primer 20K.
+ * 
+ * SPDX-FileCopyrightText: 2026 Dilshan R Jayakody <jayakody2000lk@gmail.com>
+ * SPDX-License-Identifier: MIT
+******************************************************************************/
+
 module tetromino_rom (
     input  wire [2:0]  piece,      // 1=I 2=O 3=T 4=S 5=Z 6=J 7=L
     input  wire [1:0]  rot,

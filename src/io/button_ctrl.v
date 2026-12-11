@@ -1,3 +1,10 @@
+/******************************************************************************
+ * FPGA Tetris for Tang Primer 20K.
+ * 
+ * SPDX-FileCopyrightText: 2026 Dilshan R Jayakody <jayakody2000lk@gmail.com>
+ * SPDX-License-Identifier: MIT
+******************************************************************************/
+
 module button_ctrl #(
     parameter DEBOUNCE_BITS = 17,
     parameter REPEAT_DELAY  = 16,   // Frames before auto-repeat starts.

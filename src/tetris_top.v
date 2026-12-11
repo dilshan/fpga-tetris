@@ -1,3 +1,10 @@
+/******************************************************************************
+ * FPGA Tetris for Tang Primer 20K.
+ * 
+ * SPDX-FileCopyrightText: 2026 Dilshan R Jayakody <jayakody2000lk@gmail.com>
+ * SPDX-License-Identifier: MIT
+******************************************************************************/
+
 module tetris_top #(
     parameter MUSIC_ENABLE = 1        // 0 = sound effects without music.
 ) (

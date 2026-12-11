@@ -1,3 +1,10 @@
+/******************************************************************************
+ * FPGA Tetris for Tang Primer 20K.
+ * 
+ * SPDX-FileCopyrightText: 2026 Dilshan R Jayakody <jayakody2000lk@gmail.com>
+ * SPDX-License-Identifier: MIT
+******************************************************************************/
+
 module music_player #(
     parameter EIGHTH_FRAMES = 12, // Tempo: 12 frames = 150 quarters/min.
     parameter SONG_LENGTH   = 56

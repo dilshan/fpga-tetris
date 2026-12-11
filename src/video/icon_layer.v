@@ -1,4 +1,12 @@
-// Music and sound effect icons. The pictures are 24x24 bits, drawn at double size (48x48 pixels).
+/******************************************************************************
+ * FPGA Tetris for Tang Primer 20K.
+ * 
+ * SPDX-FileCopyrightText: 2026 Dilshan R Jayakody <jayakody2000lk@gmail.com>
+ * SPDX-License-Identifier: MIT
+******************************************************************************/
+
+// Music and sound effect icons. 
+// The pictures are 24x24 bits, drawn at double size (48x48 pixels).
 
 module icon_layer (
     input  wire        clk,

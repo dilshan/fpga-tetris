@@ -1,3 +1,10 @@
+/******************************************************************************
+ * FPGA Tetris for Tang Primer 20K.
+ * 
+ * SPDX-FileCopyrightText: 2026 Dilshan R Jayakody <jayakody2000lk@gmail.com>
+ * SPDX-License-Identifier: MIT
+******************************************************************************/
+
 // Implement based on https://glenwing.github.io/docs/DVI-1.0.pdf (page 29).
 // Figure 3-5 symbol mapping:
 // D[7:0]                   -> data

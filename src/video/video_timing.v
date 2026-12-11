@@ -1,3 +1,10 @@
+/******************************************************************************
+ * FPGA Tetris for Tang Primer 20K.
+ * 
+ * SPDX-FileCopyrightText: 2026 Dilshan R Jayakody <jayakody2000lk@gmail.com>
+ * SPDX-License-Identifier: MIT
+******************************************************************************/
+
 // |<----------- 800 clocks per line ------------>|
 // |  640 visible  | 16 front | 96 sync | 48 back | x 525 lines (480 visible)
 
