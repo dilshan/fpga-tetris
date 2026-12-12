@@ -8,16 +8,16 @@ Video output is provided through the dock's HDMI connector at a 640×480 resolut
 
 To control the game, you can use the onboard buttons or attach an external joystick module through the MIC-ARRAY (*J14*) header. The pinouts and mapping between the board and the joystick module are shown below.
 
-| J14 Header pin | FPGA pin | Function         |
-|----------------|----------|------------------|
-| 3 or 4         | GND      | Common           |
-| 7              | T8       | Move left        |
-| 8              | P8       | Move right       |
-| 9              | R8       | Rotate clockwise |
-| 10             | T7       | Soft drop        |
-| 11             | T6       | New game / Restart    |
-| 12             | P6       | Mute music (toggle)   |
-| 5              | P9       | Mute effects (toggle) |
+| J14 header pin | FPGA pin | Function         | Joystick header | Joystick pin |
+|----------------|----------|------------------|-----------------|--------------|
+| 3 or 4         | GND      | Common           | COM             | 1            |
+| 7              | T8       | Move left        | LFT             | 4            |
+| 8              | P8       | Move right       | RHT             | 5            |
+| 9              | R8       | Rotate clockwise | UP              | 2            |
+| 10             | T7       | Soft drop        | DWN             | 3            |
+| 11             | T6       | New game / Restart    | MID        | 6            |
+| 12             | P6       | Mute music (toggle)   | SET        | 7            |
+| 5              | P9       | Mute effects (toggle) | RST        | 8            |
 
 If you are using the dock's onboard buttons, the game functions are mapped as follows.
 
