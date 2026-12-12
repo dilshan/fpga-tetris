@@ -2,6 +2,8 @@
 
 This project contains a classic Tetris game as a soft-core for the [Sipeed Tang Primer 20K](https://wiki.sipeed.com/hardware/en/tang/tang-primer-20k/primer-20k.html) FPGA development board. The board is based on the [Gowin GW2A-LV18PG256C8/I7](https://www.gowinsemi.com/upload/database_doc/1830/document/6a595641cd97e.pdf) FPGA base SoM.
 
+![Game on HDMI monitor](https://raw.githubusercontent.com/dilshan/fpga-tetris/refs/heads/main/resources/fpgatetris-720p.jpg)
+
 The entire design is written in pure Verilog HDL. It does not contain a soft-core or hard-core CPU, and there is no firmware or software running on the FPGA. The game logic, collision detection, random piece generator, scoring, video timing, text and icon rendering, TMDS/HDMI encoding, and the music and sound-effect generators are all implemented as dedicated hardware modules in this repository. The project uses no third-party IP cores, libraries or external dependencies. The only vendor-specific elements are the Gowin device primitives (PLL, clock divider, and LVDS output buffer) that the FPGA fabric provides for clock generation and HDMI output. These primitives are part of the device itself, so the project builds with the standard Gowin EDA toolchain alone.
 
 Video output is provided through the dock's HDMI connector at a 640×480 resolution and 60 Hz refresh rate. Music and sound effects are generated using the dock's [PT8211](https://www.princeton.com.tw/Portals/0/activeforums_Attach/PT8211_s.pdf) DAC and output through the 3.5 mm jack on the board.
