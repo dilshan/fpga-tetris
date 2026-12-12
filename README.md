@@ -49,7 +49,7 @@ To run FPGA Tetris, you need the following components:
 
 ## Build and program the FPGA
 
-To build the source code, download and install Gowin EDA version 1.9.12 or newer. (*This project was built using the full version of Gowin EDA 1.9.12.04.*) After installation, follow the steps below.
+To build the source code, download and install [Gowin EDA](https://www.gowinsemi.com/en/support/home/) version 1.9.12 or newer. (*This project was built using the full version of Gowin EDA 1.9.12.04.*) After installation, follow the steps below.
 
 > Before carrying out the steps below, make sure to connect HDMI and headphones or speakers to the dock and power it on.
 
