@@ -19,6 +19,8 @@ To control the game, you can use the onboard buttons or attach an external joyst
 | 12             | P6       | Mute music (toggle)   | SET        | 7            |
 | 5              | P9       | Mute effects (toggle) | RST        | 8            |
 
+![Joystick module](https://raw.githubusercontent.com/dilshan/fpga-tetris/refs/heads/main/resources/fpga-tetris-keypad-720p.jpg)
+
 If you are using the dock's onboard buttons, the game functions are mapped as follows.
 
 | Button | FPGA pin | Function                      |
@@ -46,6 +48,8 @@ To run FPGA Tetris, you need the following components:
 * HDMI display and cable.
 * Headphones or speakers (3.5mm audio input).
 * Optional external [joystick module](https://s.click.aliexpress.com/e/_c3aQHokt) and 8-way [male-to-female jumper cable](https://s.click.aliexpress.com/e/_c3KFpk2d).
+
+![Tang Primer 20K and Joystick in prototype assembly.](https://raw.githubusercontent.com/dilshan/fpga-tetris/refs/heads/main/resources/fpga-tetris-720p.jpg)
 
 ## Build and program the FPGA
 
